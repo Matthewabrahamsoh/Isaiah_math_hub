@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isaiah's Maths Academy — Pathlight G1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   SHARED DESIGN SYSTEM — Eye-Soothing Warm Light
+   ═══════════════════════════════════════════════ */
+:root {
+  --bg:      #f4efe8;
+  --surface: #fdfaf6;
+  --card:    #ffffff;
+  --border:  #e8dfd3;
+  --shadow:  rgba(90,72,50,0.09);
+  --text:    #2a2018;
+  --muted:   #7a6e62;
+  --subtle:  #b5a99a;
+  /* feedback */
+  --ok-bg:#edf7f1; --ok-bd:#8fccaa; --ok-tx:#235e38;
+  --no-bg:#fdf1f1; --no-bd:#d4a0a0; --no-tx:#7a2828;
+  /* quiz reveal */
+  --reveal-bg:#f0f6fd; --reveal-bd:#8aaecc;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+#app{min-height:100vh}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.home-hero{padding:48px 32px 36px;text-align:center;position:relative;overflow:hidden}
+.home-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.home-hero h1{font-size:2.6em;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.home-hero h1 .word{display:inline-block}
+.home-hero p.sub{color:var(--muted);margin-top:10px;font-size:1.05em}
+.progress-wrap{background:var(--border);border-radius:8px;height:10px;margin:22px auto 0;max-width:480px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.progress-fill{height:100%;border-radius:8px;transition:width .7s ease}
+.progress-lbl{color:var(--muted);font-size:.83em;margin-top:7px}
+
+/* SECTION FILTER TABS */
+.sec-tabs{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.sec-tab{padding:7px 16px;border:1.5px solid var(--border);border-radius:20px;font-size:.82em;font-weight:700;cursor:pointer;background:var(--card);color:var(--muted);font-family:'Nunito',sans-serif;transition:all .2s;box-shadow:0 1px 3px var(--shadow)}
+.sec-tab:hover,.sec-tab.active{border-color:var(--accent);background:var(--accent);color:#fff}
+
+/* TOPIC GRID */
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding:28px;max-width:1280px;margin:0 auto}
+.topic-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:22px;cursor:pointer;transition:all .22s ease;box-shadow:0 2px 10px var(--shadow)}
+.topic-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px var(--shadow);border-color:var(--t-color)}
+.topic-card .t-emoji{font-size:2.2em;margin-bottom:10px}
+.topic-card .t-strand{font-size:.7em;font-weight:800;padding:2px 9px;border-radius:10px;margin-bottom:8px;display:inline-block;letter-spacing:.4px}
+.topic-card h3{font-size:1.1em;font-weight:800;margin-bottom:6px}
+.topic-card .t-desc{color:var(--muted);font-size:.86em;line-height:1.55}
+.topic-meta{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.t-badge{font-size:.7em;font-weight:800;padding:3px 9px;border-radius:12px;letter-spacing:.4px}
+.t-badge.done{background:#e6f7ee;color:#2a6e42;border:1px solid #a8d5b5}
+.t-badge.part{background:#fef7e5;color:#7a5a10;border:1px solid #d4c07a}
+.t-badge.new_{background:#f0f4f8;color:#4a6a88;border:1px solid #b0c8dc}
+.t-stars{font-size:.88em;letter-spacing:1px}
+
+/* LESSON */
+.lesson-header{background:var(--surface);padding:28px 32px;border-bottom:1px solid var(--border);box-shadow:0 2px 8px var(--shadow)}
+.breadcrumb{color:var(--muted);font-size:.85em;margin-bottom:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:color .2s}
+.breadcrumb:hover{color:var(--text)}
+.lesson-header h2{font-size:1.9em;font-weight:900;line-height:1.2}
+.lesson-header .l-desc{color:var(--muted);margin-top:8px;font-size:.93em;line-height:1.6;max-width:680px}
+.lesson-body{max-width:880px;margin:0 auto;padding:28px 24px}
+
+.step-block{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:24px;margin-bottom:22px;box-shadow:0 2px 8px var(--shadow)}
+.step-block .s-num{font-size:.73em;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.step-block h4{font-size:1.15em;font-weight:800;margin-bottom:12px;color:var(--text)}
+.step-block p{line-height:1.75;color:#4a3e35;margin-bottom:10px;font-size:.97em}
+.formula-box{background:#f9f5ef;border-left:3px solid var(--accent);padding:13px 18px;border-radius:0 10px 10px 0;margin:13px 0;font-family:'JetBrains Mono',monospace;font-size:.9em;line-height:1.75;color:#3a2e20}
+.worked{background:#faf8f4;border:1px solid #ede5d8;border-radius:10px;padding:16px;margin:13px 0}
+.worked .wq{color:var(--muted);font-size:.78em;margin-bottom:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.worked .ws{margin-bottom:5px;display:flex;gap:9px;align-items:baseline}
+.worked .wn{min-width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.7em;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.worked .wt{line-height:1.65;font-size:.94em;color:#3a3028}
+.hl{color:var(--accent-dark,var(--accent));font-weight:800}
+.tip-box{background:#fdf8ee;border:1px solid #e8d898;border-radius:10px;padding:13px 16px;margin-top:14px}
+.tip-box .tlbl{color:#8a6a10;font-size:.74em;font-weight:900;letter-spacing:.5px;margin-bottom:5px}
+.tip-box p{color:#5a4820;font-size:.92em;line-height:1.6}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:13px 0}
+@media(max-width:580px){.info-grid{grid-template-columns:1fr}}
+.info-cell{background:#f6f2ec;border:1px solid var(--border);border-radius:9px;padding:11px 13px}
+.info-cell strong{color:var(--accent);display:block;margin-bottom:3px;font-size:.83em}
+.info-cell span{font-size:.88em;color:#5a4e44;line-height:1.55}
+.ph-bar{display:flex;border-radius:8px;overflow:hidden;height:26px;margin:10px 0;font-size:.72em;font-weight:700}
+.ph-seg{display:flex;align-items:center;justify-content:center}
+
+/* LESSON NAV */
+.lesson-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:10px;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{padding:11px 22px;border:none;border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.97em;font-weight:700;transition:all .2s ease;display:inline-flex;align-items:center;gap:7px;letter-spacing:.2px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn-primary:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.btn-ghost{background:var(--card);color:var(--text);border:1.5px solid var(--border);box-shadow:0 1px 4px var(--shadow)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--subtle)}
+.btn-success{background:#4a9e78;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn-success:hover{filter:brightness(1.07);transform:translateY(-1px)}
+
+/* QUIZ HEADER */
+.quiz-header{background:var(--surface);padding:28px 32px;border-bottom:1px solid var(--border);box-shadow:0 2px 8px var(--shadow)}
+.level-selector{display:flex;gap:11px;margin-top:18px;flex-wrap:wrap}
+.lvl-btn{padding:9px 20px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.92em;font-weight:700;background:var(--card);color:var(--text);transition:all .2s;box-shadow:0 1px 3px var(--shadow)}
+.lvl-btn.active,.lvl-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.lvl-desc{font-size:.78em;margin-top:3px;color:var(--muted)}
+
+/* QUIZ BODY */
+.quiz-body{max-width:780px;margin:0 auto;padding:28px 24px}
+.q-progress{display:flex;gap:7px;margin-bottom:26px}
+.q-dot{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background .3s}
+.q-dot.done{background:var(--accent)}
+.q-dot.cur{background:var(--subtle);animation:pdot 1.2s infinite}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.3}}
+.question-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:26px;box-shadow:0 2px 12px var(--shadow)}
+.q-num{font-size:.75em;font-weight:800;letter-spacing:1px;color:var(--subtle);margin-bottom:11px;text-transform:uppercase}
+.q-text{font-size:1.15em;font-weight:700;line-height:1.65;margin-bottom:20px;color:var(--text)}
+.q-opts{display:flex;flex-direction:column;gap:9px}
+.q-opt{padding:13px 16px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.96em;font-weight:600;background:var(--surface);color:var(--text);text-align:left;transition:all .18s;display:flex;align-items:center;gap:11px;box-shadow:0 1px 3px var(--shadow)}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#f5fafd}
+.q-opt .oltr{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.75em;font-weight:800;flex-shrink:0;background:var(--bg);color:var(--muted)}
+.q-opt.correct{border-color:var(--ok-bd);background:var(--ok-bg)}
+.q-opt.correct .oltr{background:#4a9e78;border-color:#4a9e78;color:#fff}
+.q-opt.wrong{border-color:var(--no-bd);background:var(--no-bg)}
+.q-opt.wrong .oltr{background:#c05050;border-color:#c05050;color:#fff}
+.q-opt.reveal{border-color:var(--reveal-bd);background:var(--reveal-bg)}
+.q-opt.reveal .oltr{background:#5a90c0;border-color:#5a90c0;color:#fff}
+.q-opt:disabled{cursor:default}
+.feedback-box{margin-top:16px;padding:14px 16px;border-radius:10px;font-weight:600;display:none;line-height:1.65;animation:fadeUp .25s ease;font-size:.95em}
+.feedback-box.show{display:block}
+.feedback-box.ok{background:var(--ok-bg);border:1px solid var(--ok-bd);color:var(--ok-tx)}
+.feedback-box.no{background:var(--no-bg);border:1px solid var(--no-bd);color:var(--no-tx)}
+
+/* RESULT */
+.quiz-result{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:38px 26px;text-align:center;box-shadow:0 4px 20px var(--shadow)}
+.r-emoji{font-size:3.8em;margin-bottom:14px}
+.r-score{font-size:3.2em;font-weight:900;margin:8px 0}
+.r-msg{color:var(--muted);font-size:1.05em;margin-bottom:22px;line-height:1.6}
+.score-chips{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.s-chip{padding:7px 14px;border-radius:8px;font-size:.88em;font-weight:700;background:var(--surface);border:1.5px solid var(--border);color:var(--muted)}
+.s-chip.ok{color:var(--ok-tx);background:var(--ok-bg);border-color:var(--ok-bd)}
+.s-chip.no{color:var(--no-tx);background:var(--no-bg);border-color:var(--no-bd)}
+.stars-row{display:flex;gap:5px;justify-content:center;margin:10px 0;font-size:1.9em}
+
+/* CONFETTI */
+.cf{position:fixed;width:9px;height:13px;top:-20px;pointer-events:none;animation:cfall 2s ease-in forwards;border-radius:2px;z-index:9999;opacity:.9}
+@keyframes cfall{0%{transform:translateY(0) rotate(0deg);opacity:.9}100%{transform:translateY(110vh) rotate(540deg);opacity:0}}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .home-hero h1{font-size:1.9em}
+  .topic-grid{grid-template-columns:1fr;padding:14px}
+  .lesson-body,.quiz-body{padding:18px 14px}
+  .q-text{font-size:1.05em}
+  .r-score{font-size:2.4em}
+  .lesson-header,.quiz-header{padding:20px 18px}
+}
+</style>
+
+<style>
+:root{ --accent:#5b8db5; --accent-dark:#3d6e96; }
+.home-hero{ background:linear-gradient(160deg,#eef4f8 0%,#f4efe8 60%,#f8f2e8 100%); }
+.home-hero h1 span.a{color:#5b8db5}
+.home-hero h1 span.b{color:#4a7a9e}
+.progress-fill{background:linear-gradient(90deg,#5b8db5,#7ab5d5)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="screen-home" class="screen active">
+  <div class="home-hero">
+    <h1>🎓 <span class="a">Isaiah's</span> <span class="b">Maths Academy</span></h1>
+    <p class="sub">Pathlight School &nbsp;·&nbsp; G1 Secondary 3 &nbsp;·&nbsp; SEAB K110 Syllabus</p>
+    <div class="progress-wrap"><div class="progress-fill" id="overall-bar" style="width:0%"></div></div>
+    <p class="progress-lbl" id="overall-label">0 / 10 topics started &nbsp;·&nbsp; 0 stars earned</p>
+  </div>
+  <div class="topic-grid" id="topic-grid"></div>
+</div>
+
+<div id="screen-lesson" class="screen">
+  <div class="lesson-header">
+    <div class="breadcrumb" onclick="goHome()">&#8592; Back to Topics</div>
+    <h2 id="lesson-title"></h2>
+    <p class="l-desc" id="lesson-desc"></p>
+  </div>
+  <div class="lesson-body" id="lesson-body"></div>
+</div>
+
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="breadcrumb" onclick="goHome()">&#8592; Back to Topics</div>
+    <h2 id="quiz-title"></h2>
+    <div class="level-selector">
+      <div><button class="lvl-btn active" onclick="selectLevel(1)" data-lvl="1">&#11088; Level 1 &#8212; Basic</button><div class="lvl-desc">Recall &amp; recognition</div></div>
+      <div><button class="lvl-btn" onclick="selectLevel(2)" data-lvl="2">&#11088;&#11088; Level 2 &#8212; Apply</button><div class="lvl-desc">Use the method</div></div>
+      <div><button class="lvl-btn" onclick="selectLevel(3)" data-lvl="3">&#11088;&#11088;&#11088; Level 3 &#8212; Challenge</button><div class="lvl-desc">Multi-step problems</div></div>
+    </div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+</div>
+<script>
+const T=[
+{id:'t1',e:'🔢',c:'#5b8db5',title:'Numbers & Standard Form',strand:'Number & Algebra',
+ desc:'Integers, fractions, decimals, index notation and standard form.',
+ steps:[
+  {n:'STEP 1',h:'Integers & the Number Line',
+   b:'<p>Integers are <span class="hl">whole numbers</span> including negatives and zero.</p><div class="formula-box">… −3, −2, −1, 0, 1, 2, 3 …</div><div class="tip-box"><div class="tlbl">💡 REAL LIFE</div><p>Temperatures below 0°C, floors below ground = negative integers.</p></div>'},
+  {n:'STEP 2',h:'Standard Form A × 10ⁿ',
+   b:'<p>Writes very big or small numbers as <span class="hl">A × 10ⁿ</span> where 1 ≤ A &lt; 10.</p><div class="formula-box">4 500 000 = 4.5 × 10⁶\n0.000 32 = 3.2 × 10⁻⁴</div><div class="worked"><div class="wq">Write 7 200 000 in standard form.</div><div class="ws"><div class="wn">1</div><div class="wt">Get number between 1 and 10 → 7.2</div></div><div class="ws"><div class="wn">2</div><div class="wt">Moved 6 places left → <span class="hl">7.2 × 10⁶</span></div></div></div>'},
+  {n:'STEP 3',h:'Rounding — Decimal Places & Sig. Figures',
+   b:'<div class="formula-box">Next digit ≥ 5 → round UP\nNext digit &lt; 5 → keep same</div><div class="worked"><div class="wq">Round 47.386 to 2 decimal places.</div><div class="ws"><div class="wn">1</div><div class="wt">3rd dp = 6 ≥ 5 → round up → <span class="hl">47.39</span></div></div></div><div class="worked"><div class="wq">Round 0.004872 to 2 s.f.</div><div class="ws"><div class="wn">1</div><div class="wt">First non-zero digits: 4 and 8; next=7≥5 → <span class="hl">0.0049</span></div></div></div>'}
+ ],
+ q:{1:[{q:'What is −8 + 3?',o:['−11','−5','5','11'],a:1,e:'Move 3 right from −8 → −5'},
+      {q:'Write 7 200 in standard form.',o:['72 × 10²','7.2 × 10³','7.2 × 10²','72 × 10¹'],a:1,e:'7200 = 7.2 × 10³'},
+      {q:'Round 3.876 to 1 decimal place.',o:['3.8','3.9','4.0','3.87'],a:1,e:'2nd dp=7≥5 → 3.9'}],
+   2:[{q:'Submarine at −45 m rises 18 m. New depth:',o:['−63m','−27m','27m','63m'],a:1,e:'−45+18=−27m'},
+      {q:'150 000 000 km in standard form:',o:['1.5×10⁶','15×10⁷','1.5×10⁸','0.15×10⁹'],a:2,e:'1.5×10⁸'},
+      {q:'Estimate 3.87 × 4.12 to 1 s.f.:',o:['16','12','20','15'],a:0,e:'4×4=16'}],
+   3:[{q:'(2.4×10³)×(3×10²) = ?',o:['7.2×10⁵','7.2×10⁶','6×10⁵','7.2×10⁴'],a:0,e:'2.4×3=7.2; 10³×10²=10⁵'},
+      {q:'4.5×10⁻³ vs 8×10⁻⁴. Which is larger?',o:['Equal','8×10⁻⁴','4.5×10⁻³','Cannot tell'],a:2,e:'0.0045 > 0.0008'},
+      {q:'A number rounds to 6.82×10⁴ (3 s.f.). Smallest possible value:',o:['68150','68200','68249','68250'],a:0,e:'Lower boundary of 68200 to 3 s.f. is 68150'}]}},
+{id:'t2',e:'💯',c:'#5fa385',title:'Percentages',strand:'Number & Algebra',
+ desc:'Express, find, compare, increase and decrease quantities using percentages.',
+ steps:[
+  {n:'STEP 1',h:'What is a Percentage?',
+   b:'<div class="formula-box">% = (Part ÷ Whole) × 100</div><div class="worked"><div class="wq">36 out of 80 as a percentage:</div><div class="ws"><div class="wn">1</div><div class="wt">(36÷80)×100 = <span class="hl">45%</span></div></div></div>'},
+  {n:'STEP 2',h:'Increase & Decrease',
+   b:'<div class="formula-box">% Change = (Change ÷ Original) × 100\nIncrease by p%: multiply by (1 + p/100)\nDecrease by p%: multiply by (1 − p/100)</div><div class="worked"><div class="wq">$40 shirt sold for $34. % decrease?</div><div class="ws"><div class="wn">1</div><div class="wt">Change = $6; (6÷40)×100 = <span class="hl">15%</span></div></div></div>'},
+  {n:'STEP 3',h:'Finding the Original',
+   b:'<p>After a % change, divide result by the multiplier to find original.</p><div class="worked"><div class="wq">After 20% increase, TV costs $480. Original?</div><div class="ws"><div class="wn">1</div><div class="wt">480 ÷ 1.20 = <span class="hl">$400</span></div></div></div>'}
+ ],
+ q:{1:[{q:'30% of $200:',o:['$30','$60','$90','$120'],a:1,e:'0.30×200=$60'},
+      {q:'15 out of 60 as %:',o:['15%','20%','25%','30%'],a:2,e:'15÷60×100=25%'},
+      {q:'$80 increased by 10%:',o:['$8','$72','$88','$90'],a:2,e:'80×1.10=$88'}],
+   2:[{q:'Bag sells for $65 after 35% discount. Original:',o:['$85','$95','$100','$90'],a:2,e:'65÷0.65=$100'},
+      {q:'Battery drops 80%→56%. % decrease from 80%:',o:['24%','30%','20%','25%'],a:1,e:'24÷80×100=30%'},
+      {q:'Isaiah scores 54/90. Percentage:',o:['54%','60%','64%','66%'],a:1,e:'54÷90×100=60%'}],
+   3:[{q:'Increases of 10% then 20%. Overall % increase:',o:['30%','32%','33%','31%'],a:1,e:'1.10×1.20=1.32→32%'},
+      {q:'Laptop $1200 after 25% GST. Pre-GST price:',o:['$900','$950','$960','$1000'],a:2,e:'1200÷1.25=$960'},
+      {q:'35L juice = 25% of total. Total volume:',o:['100L','120L','140L','125L'],a:2,e:'35÷0.25=140L'}]}},
+{id:'t3',e:'⚖️',c:'#b89050',title:'Ratio & Proportion',strand:'Number & Algebra',
+ desc:'Compare quantities, divide in ratios, direct and inverse proportion.',
+ steps:[
+  {n:'STEP 1',h:'Ratios',
+   b:'<p>A ratio compares quantities. Simplify by dividing by the HCF.</p><div class="worked"><div class="wq">Simplify 24:36</div><div class="ws"><div class="wn">1</div><div class="wt">HCF=12 → <span class="hl">2:3</span></div></div></div><div class="worked"><div class="wq">Divide $120 in ratio 3:5</div><div class="ws"><div class="wn">1</div><div class="wt">8 parts total; $15 each part</div></div><div class="ws"><div class="wn">2</div><div class="wt"><span class="hl">$45 and $75</span></div></div></div>'},
+  {n:'STEP 2',h:'Direct Proportion',
+   b:'<div class="formula-box">y = kx &nbsp; (constant ratio)</div><div class="worked"><div class="wq">5 pens cost $4.50. Cost of 8 pens?</div><div class="ws"><div class="wn">1</div><div class="wt">$0.90 each; 8×0.90 = <span class="hl">$7.20</span></div></div></div>'},
+  {n:'STEP 3',h:'Inverse Proportion',
+   b:'<div class="formula-box">x × y = constant &nbsp; (one doubles, other halves)</div><div class="worked"><div class="wq">4 workers, 6 days. Time for 8 workers?</div><div class="ws"><div class="wn">1</div><div class="wt">4×6=8×d → d = <span class="hl">3 days</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Simplify 15:25',o:['5:10','3:4','3:5','5:8'],a:2,e:'HCF=5 → 3:5'},
+      {q:'Divide $90 in ratio 2:7',o:['$10&$80','$20&$70','$18&$72','$27&$63'],a:1,e:'9 parts; $10 each; $20 and $70'},
+      {q:'y∝x. x=3,y=12. Find y when x=7.',o:['21','24','28','14'],a:2,e:'k=4; y=4×7=28'}],
+   2:[{q:'Flour:sugar = 4:1. For 600g flour, sugar needed:',o:['150g','120g','125g','100g'],a:0,e:'600÷4=150g'},
+      {q:'6 taps fill tank in 5h. Time for 10 taps:',o:['2h','3h','4h','8h'],a:1,e:'6×5=10×h→h=3h'},
+      {q:'Map 1:25000. Road 4cm on map. Actual distance:',o:['1km','2.5km','5km','10km'],a:0,e:'4×25000=100000cm=1km'}],
+   3:[{q:'A&B share ratio 5:3. A gets $60 more. B gets:',o:['$45','$60','$75','$90'],a:3,e:'Diff=2parts=$60→1part=$30→B=3×$30=$90'},
+      {q:'Cats:dogs=3:4. Total 28. Cats:',o:['10','12','16','14'],a:1,e:'7parts=28→1part=4→cats=12'},
+      {q:'y∝1/x². x=2,y=8. Find y when x=4.',o:['2','4','16','32'],a:0,e:'k=8×4=32; y=32÷16=2'}]}},
+{id:'t4',e:'🔣',c:'#b07090',title:'Algebraic Expressions',strand:'Number & Algebra',
+ desc:'Simplify, expand, factorise and substitute into algebraic expressions.',
+ steps:[
+  {n:'STEP 1',h:'Simplifying — Like Terms',
+   b:'<div class="worked"><div class="wq">Simplify 5x+3y−2x+y</div><div class="ws"><div class="wn">1</div><div class="wt">5x−2x=3x; 3y+y=4y → <span class="hl">3x+4y</span></div></div></div>'},
+  {n:'STEP 2',h:'Expanding Brackets',
+   b:'<div class="formula-box">a(b+c) = ab+ac</div><div class="worked"><div class="wq">Expand 3(2x−4)+5x</div><div class="ws"><div class="wn">1</div><div class="wt">6x−12+5x = <span class="hl">11x−12</span></div></div></div><div class="worked"><div class="wq">Expand (x+3)(x+5)</div><div class="ws"><div class="wn">1</div><div class="wt">FOIL → <span class="hl">x²+8x+15</span></div></div></div>'},
+  {n:'STEP 3',h:'Factorisation',
+   b:'<div class="worked"><div class="wq">Factorise 6x+9</div><div class="ws"><div class="wn">1</div><div class="wt">HCF=3 → <span class="hl">3(2x+3)</span></div></div></div><div class="worked"><div class="wq">Factorise x²+7x+12</div><div class="ws"><div class="wn">1</div><div class="wt">×=12, +=7 → 3&4 → <span class="hl">(x+3)(x+4)</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Simplify 7a−3b+2a+5b',o:['9a+2b','5a+2b','9a−2b','5a−2b'],a:0,e:'9a+2b'},
+      {q:'Expand 4(3x−2)',o:['12x+8','7x−2','12x−8','12x−2'],a:2,e:'12x−8'},
+      {q:'Factorise 10x+15',o:['2(5x+7)','5(2x+3)','5(2x+15)','10(x+5)'],a:1,e:'5(2x+3)'}],
+   2:[{q:'Expand and simplify 2(x+4)−3(x−1)',o:['−x+11','−x+5','5x+11','−x+7'],a:0,e:'2x+8−3x+3=−x+11'},
+      {q:'Factorise x²−5x+6',o:['(x−2)(x−3)','(x+2)(x−3)','(x−1)(x−6)','(x−2)(x+3)'],a:0,e:'×=6,+=−5 → −2&−3'},
+      {q:'a=3,b=−2. Find 2a²−3b:',o:['12','24','18','6'],a:1,e:'2(9)−3(−2)=18+6=24'}],
+   3:[{q:'Expand (2x−3)(x+4)',o:['2x²+5x−12','2x²−5x−12','2x²+11x−12','x²+5x−12'],a:0,e:'2x²+5x−12'},
+      {q:'Factorise completely 3x²+6x',o:['3x(x+2)','x(3x+6)','3(x²+2x)','6x(x+1)'],a:0,e:'3x(x+2)'},
+      {q:'x²+bx−10=(x−2)(x+5). Find b.',o:['3','−3','7','−7'],a:0,e:'(x−2)(x+5)=x²+3x−10 → b=3'}]}},
+{id:'t5',e:'⚡',c:'#8070b0',title:'Linear Equations',strand:'Number & Algebra',
+ desc:'Solve linear, fractional equations and word problems.',
+ steps:[
+  {n:'STEP 1',h:'Solving Linear Equations',
+   b:'<div class="tip-box"><div class="tlbl">🔑 GOLDEN RULE</div><p>Same operation on both sides.</p></div><div class="worked"><div class="wq">Solve 3x+7=22</div><div class="ws"><div class="wn">1</div><div class="wt">3x=15 → x=<span class="hl">5</span></div></div></div>'},
+  {n:'STEP 2',h:'Brackets & Fractions',
+   b:'<div class="worked"><div class="wq">Solve 4(2x−3)=20</div><div class="ws"><div class="wn">1</div><div class="wt">8x−12=20 → 8x=32 → x=<span class="hl">4</span></div></div></div><div class="worked"><div class="wq">Solve x/3+2=5</div><div class="ws"><div class="wn">1</div><div class="wt">x/3=3 → x=<span class="hl">9</span></div></div></div>'},
+  {n:'STEP 3',h:'Word Problems',
+   b:'<div class="worked"><div class="wq">A number doubled minus 5 equals 19. Find it.</div><div class="ws"><div class="wn">1</div><div class="wt">2n−5=19 → 2n=24 → n=<span class="hl">12</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Solve 2x−6=10',o:['x=2','x=8','x=7','x=4'],a:1,e:'2x=16→x=8'},
+      {q:'Solve 5(x+2)=35',o:['x=5','x=7','x=9','x=3'],a:0,e:'5x+10=35→x=5'},
+      {q:'Solve x/4=6',o:['x=1.5','x=10','x=24','x=2'],a:2,e:'x=24'}],
+   2:[{q:'Solve 3(2x−1)=4x+9',o:['x=3','x=4','x=6','x=2'],a:2,e:'6x−3=4x+9→x=6'},
+      {q:'Isaiah has 2× stickers as Zara. Together 45. Isaiah has:',o:['15','30','20','25'],a:1,e:'3z=45→z=15; Isaiah=30'},
+      {q:'Solve (x+3)/2=(2x−1)/3',o:['x=11','x=3','x=7','x=9'],a:0,e:'3x+9=4x−2→x=11'}],
+   3:[{q:'Solve 2(3x−4)=5(x+1)−3',o:['x=10','x=5','x=8','x=6'],a:0,e:'6x−8=5x+2→x=10'},
+      {q:'Sum of 3 consecutive integers=57. Largest:',o:['18','19','20','21'],a:2,e:'n+(n+1)+(n+2)=57→n=18; largest=20'},
+      {q:'Solve 4/(x−2)=6/(x+1)',o:['x=8','x=6','x=4','x=10'],a:0,e:'4x+4=6x−12→x=8'}]}},
+{id:'t6',e:'📐',c:'#4a9e96',title:"Pythagoras' Theorem",strand:'Geometry & Measurement',
+ desc:"Find missing sides in right-angled triangles using a²+b²=c².",
+ steps:[
+  {n:'STEP 1',h:"The Theorem",
+   b:'<div class="formula-box">a² + b² = c²\n(c = hypotenuse = longest side, opposite right angle)</div><div class="tip-box"><div class="tlbl">✨ COMMON TRIPLES</div><p>3-4-5 · 5-12-13 · 8-15-17 · 6-8-10</p></div>'},
+  {n:'STEP 2',h:'Finding the Hypotenuse',
+   b:'<div class="worked"><div class="wq">Legs 6cm and 8cm. Hypotenuse?</div><div class="ws"><div class="wn">1</div><div class="wt">c²=36+64=100 → c=<span class="hl">10cm</span></div></div></div>'},
+  {n:'STEP 3',h:'Finding a Shorter Side',
+   b:'<div class="worked"><div class="wq">Hypotenuse=13, one leg=5. Other leg?</div><div class="ws"><div class="wn">1</div><div class="wt">a²=169−25=144 → a=<span class="hl">12cm</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Legs 3 and 4. Hypotenuse:',o:['5','6','7','√25'],a:0,e:'3²+4²=25→√25=5'},
+      {q:'Hyp=10, one leg=6. Other leg:',o:['4','6','8','√136'],a:2,e:'a²=64→a=8'},
+      {q:'Right triangle in which set?',o:['2,3,4','4,5,6','5,12,13','6,7,9'],a:2,e:'5²+12²=169=13²'}],
+   2:[{q:'10m ladder, foot 6m from wall. Height reached:',o:['6m','8m','7m','9m'],a:1,e:'h²=64→h=8m'},
+      {q:'Square diagonal=10cm. Side length:',o:['5cm','5√2 cm','√50 cm','B and C are equal'],a:3,e:'s=10/√2=5√2=√50'},
+      {q:'24km east then 7km north. Distance from start:',o:['25km','26km','31km','17km'],a:0,e:'√(576+49)=25km'}],
+   3:[{q:'A=(0,0), B=(5,12). Length AB:',o:['13','14','√119','17'],a:0,e:'√(25+144)=13'},
+      {q:'Equilateral triangle side 6cm. Height:',o:['3√3cm','3cm','6cm','2√3cm'],a:0,e:'h²=27→h=3√3'},
+      {q:'Rectangle perimeter=40, diagonal=15. Area:',o:['87.5cm²','100cm²','96cm²','75cm²'],a:0,e:'lw=(400−225)/2=87.5cm²'}]}},
+{id:'t7',e:'📏',c:'#8aaa40',title:'Trigonometry (SOH-CAH-TOA)',strand:'Geometry & Measurement',
+ desc:"Use sin, cos and tan in right-angled triangles.",
+ steps:[
+  {n:'STEP 1',h:'SOH-CAH-TOA',
+   b:'<div class="formula-box">Sin θ = Opposite / Hypotenuse\nCos θ = Adjacent / Hypotenuse\nTan θ = Opposite / Adjacent</div><div class="tip-box"><div class="tlbl">🔑 MEMORY AID</div><p><strong>S</strong>ome <strong>O</strong>ld <strong>H</strong>orse &nbsp;·&nbsp; <strong>C</strong>ame <strong>A</strong>nd <strong>H</strong>ollered &nbsp;·&nbsp; <strong>T</strong>oo <strong>O</strong>ld <strong>A</strong>ge</p></div>'},
+  {n:'STEP 2',h:'Finding a Missing Side',
+   b:'<div class="worked"><div class="wq">Angle=35°, hyp=12cm. Find opposite. (sin35°=0.5736)</div><div class="ws"><div class="wn">1</div><div class="wt">O=12×0.5736=<span class="hl">6.88cm</span></div></div></div><div class="worked"><div class="wq">Angle=48°, adj=9cm. Find hyp. (cos48°=0.6691)</div><div class="ws"><div class="wn">1</div><div class="wt">H=9÷0.6691=<span class="hl">13.4cm</span></div></div></div>'},
+  {n:'STEP 3',h:'Finding a Missing Angle',
+   b:'<p>Use inverse trig (sin⁻¹, cos⁻¹, tan⁻¹) to find angles.</p><div class="worked"><div class="wq">Opp=5cm, adj=8cm. Find angle θ.</div><div class="ws"><div class="wn">1</div><div class="wt">tanθ=5/8=0.625 → θ=tan⁻¹(0.625)=<span class="hl">32.0°</span></div></div></div>'}
+ ],
+ q:{1:[{q:'sin θ = ?',o:['Adj/Hyp','Opp/Adj','Opp/Hyp','Hyp/Opp'],a:2,e:'SOH: Opp/Hyp'},
+      {q:'Angle=30°, hyp=10. Opposite (sin30°=0.5):',o:['3','4','5','6'],a:2,e:'10×0.5=5'},
+      {q:'cos θ = Adj / ?',o:['Opposite','Hypotenuse','Adjacent','Base'],a:1,e:'CAH: Adj/Hyp'}],
+   2:[{q:'Angle=60°, adj=7cm. Hyp (cos60°=0.5):',o:['3.5cm','10cm','12cm','14cm'],a:3,e:'7÷0.5=14cm'},
+      {q:'Ramp: rise 3m, run 5m. Angle (tan⁻¹0.6≈31°):',o:['25°','31°','37°','45°'],a:1,e:'tanθ=3/5→31°'},
+      {q:'Angle=45°, opp=10cm. Adjacent (tan45°=1):',o:['5cm','8cm','10cm','12cm'],a:2,e:'10÷1=10cm'}],
+   3:[{q:'Tree casts 12m shadow, sun at 40°. Height (tan40°≈0.839):',o:['8.4m','10.1m','14.3m','9.3m'],a:1,e:'12×0.839≈10.1m'},
+      {q:'50m cliff, depression 25° to boat. Dist (tan25°≈0.466):',o:['23m','54m','107m','69m'],a:2,e:'50÷0.466≈107m'},
+      {q:'△ABC, right angle C, BC=8, AC=15. Angle B (tan⁻¹1.875≈62°):',o:['28°','32°','62°','53°'],a:2,e:'tanB=15/8→62°'}]}},
+{id:'t8',e:'📦',c:'#c07850',title:'Mensuration',strand:'Geometry & Measurement',
+ desc:'Area, perimeter, volume and surface area of 2D and 3D shapes.',
+ steps:[
+  {n:'STEP 1',h:'2D Area & Perimeter',
+   b:'<div class="formula-box">Rectangle: A=lw, P=2(l+w)\nTriangle: A=½bh\nCircle: A=πr², C=2πr\nTrapezium: A=½(a+b)h</div><div class="worked"><div class="wq">Trapezium: parallel sides 8 and 12cm, h=5cm.</div><div class="ws"><div class="wn">1</div><div class="wt">A=½(20)×5=<span class="hl">50cm²</span></div></div></div>'},
+  {n:'STEP 2',h:'Sectors & Arcs',
+   b:'<div class="formula-box">Arc = (θ/360)×2πr\nSector area = (θ/360)×πr²</div><div class="worked"><div class="wq">Sector r=6cm, θ=120°.</div><div class="ws"><div class="wn">1</div><div class="wt">Arc=(120/360)×2×3.142×6=<span class="hl">12.57cm</span></div></div><div class="ws"><div class="wn">2</div><div class="wt">Area=(120/360)×3.142×36=<span class="hl">37.7cm²</span></div></div></div>'},
+  {n:'STEP 3',h:'3D Volume & Surface Area',
+   b:'<div class="formula-box">Cylinder: V=πr²h, SA=2πr²+2πrh\nCone: V=⅓πr²h, Curved SA=πrl\nSphere: V=⁴⁄₃πr³, SA=4πr²</div><div class="worked"><div class="wq">Cylinder r=4, h=10. Volume:</div><div class="ws"><div class="wn">1</div><div class="wt">3.142×16×10=<span class="hl">502.7cm³</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Area circle r=7cm (π=3.142):',o:['44cm²','153.9cm²','154.1cm²','22cm²'],a:2,e:'πr²=3.142×49≈154.1cm²'},
+      {q:'Volume cube side 5cm:',o:['25cm³','75cm³','100cm³','125cm³'],a:3,e:'5³=125'},
+      {q:'Perimeter of 8cm×5cm rectangle:',o:['13cm','26cm','40cm','18cm'],a:1,e:'2(8+5)=26cm'}],
+   2:[{q:'Cylinder r=3, h=7. Volume (π=3.142):',o:['197.9cm³','188.5cm³','66cm³','151cm³'],a:0,e:'3.142×9×7≈197.9cm³'},
+      {q:'Sector r=10, θ=90°. Area (π=3.142):',o:['78.6cm²','31.4cm²','25cm²','157cm²'],a:0,e:'(90/360)×3.142×100≈78.6cm²'},
+      {q:'Cone V=100, r=5. Height (π=3.142):',o:['3.82cm','5cm','8.5cm','12cm'],a:0,e:'h=100×3÷(3.142×25)≈3.82cm'}],
+   3:[{q:'Sphere SA=452cm². Radius (π=3.142):',o:['6cm','8cm','9cm','10cm'],a:0,e:'4πr²=452→r=6'},
+      {q:'A=(0,0), B=(5,12). AB:',o:['13','14','√119','17'],a:0,e:'√169=13'},
+      {q:'Sector r=9, area=54cm². Angle θ:',o:['76.4°','68°','95°','120°'],a:0,e:'θ=54×360÷(3.142×81)≈76.4°'}]}},
+{id:'t9',e:'📊',c:'#5898a8',title:'Statistics — Averages & Graphs',strand:'Statistics & Probability',
+ desc:'Mean, median, mode, range, IQR and interpreting charts.',
+ steps:[
+  {n:'STEP 1',h:'Mean, Median, Mode',
+   b:'<div class="formula-box">Mean = Sum ÷ Count\nMedian = middle value (sorted)\nMode = most frequent value</div><div class="worked"><div class="wq">Data: 3,7,7,8,10,12,14</div><div class="ws"><div class="wn">1</div><div class="wt">Mean=61÷7=<span class="hl">8.71</span></div></div><div class="ws"><div class="wn">2</div><div class="wt">Median=4th value=<span class="hl">8</span></div></div><div class="ws"><div class="wn">3</div><div class="wt">Mode=<span class="hl">7</span></div></div></div>'},
+  {n:'STEP 2',h:'Range and IQR',
+   b:'<div class="formula-box">Range = Max − Min\nIQR = Q3 − Q1</div><div class="worked"><div class="wq">Data: 2,5,7,9,12,15,18,21</div><div class="ws"><div class="wn">1</div><div class="wt">Q1=(5+7)/2=6; Q3=(15+18)/2=16.5</div></div><div class="ws"><div class="wn">2</div><div class="wt">IQR=<span class="hl">10.5</span></div></div></div>'},
+  {n:'STEP 3',h:'Pie Charts & Histograms',
+   b:'<div class="formula-box">Pie chart angle = (freq÷total)×360°\nHistogram freq = freq density × class width</div><div class="worked"><div class="wq">30 students; 12 prefer Science. Pie angle:</div><div class="ws"><div class="wn">1</div><div class="wt">(12/30)×360°=<span class="hl">144°</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Mean of 4,7,10,13,6:',o:['7','8','9','10'],a:1,e:'40÷5=8'},
+      {q:'Mode of 3,5,5,8,9:',o:['3','5','8','9'],a:1,e:'5 appears twice'},
+      {q:'Median of sorted 2,4,7,11,15:',o:['4','6','7','11'],a:2,e:'Middle=3rd=7'}],
+   2:[{q:'Heights 150,155,160,162,170. Mean:',o:['158','159.4','160','161'],a:1,e:'797÷5=159.4'},
+      {q:'Pie chart: maths gets 108°. Out of 50 students:',o:['12','15','18','20'],a:1,e:'(108/360)×50=15'},
+      {q:'IQR of 3,6,8,10,14,17,20:',o:['8','10','11','14'],a:2,e:'Q1=6;Q3=17;IQR=11'}],
+   3:[{q:'Mean of 8 numbers=12. Remove 6. New mean:',o:['12.9','12.5','13.4','11.1'],a:0,e:'90÷7≈12.9'},
+      {q:'Median=11.5. Two middle values sum=23. They are:',o:['10&13','11&12','9&14','10.5&12.5'],a:1,e:'11+12=23'},
+      {q:'Histogram: class 20-30, freq density=4. Frequency:',o:['4','20','40','10'],a:2,e:'4×10=40'}]}},
+{id:'t10',e:'🎲',c:'#70a870',title:'Probability',strand:'Statistics & Probability',
+ desc:'Chance, simple probabilities and listing all outcomes.',
+ steps:[
+  {n:'STEP 1',h:'Probability',
+   b:'<div class="formula-box">P(event) = Favourable outcomes ÷ Total outcomes\n0=impossible · 1=certain</div><div class="worked"><div class="wq">Bag: 3 red, 5 blue, 2 green. P(red)?</div><div class="ws"><div class="wn">1</div><div class="wt">3÷10=<span class="hl">0.3</span></div></div></div>'},
+  {n:'STEP 2',h:'Complement Rule',
+   b:'<div class="formula-box">P(A\') = 1 − P(A)</div><div class="worked"><div class="wq">P(rain)=0.35. P(no rain)?</div><div class="ws"><div class="wn">1</div><div class="wt">1−0.35=<span class="hl">0.65</span></div></div></div>'},
+  {n:'STEP 3',h:'Listing Outcomes',
+   b:'<div class="worked"><div class="wq">Two dice. P(sum=5)?</div><div class="ws"><div class="wn">1</div><div class="wt">Total=36; ways: (1,4)(2,3)(3,2)(4,1)=4</div></div><div class="ws"><div class="wn">2</div><div class="wt">P=4/36=<span class="hl">1/9</span></div></div></div>'}
+ ],
+ q:{1:[{q:'Fair die. P(4):',o:['1/4','1/6','2/6','4/6'],a:1,e:'1/6'},
+      {q:'P(event)=0.7. P(not):',o:['0.3','0.7','1.4','0'],a:0,e:'1−0.7=0.3'},
+      {q:'Bag 2 red, 8 blue. P(blue):',o:['0.2','0.4','0.8','2/10'],a:2,e:'8/10=0.8'}],
+   2:[{q:'Card from 1-10. P(even):',o:['3/10','1/2','4/10','6/10'],a:1,e:'5/10=1/2'},
+      {q:'P(pass)=0.6. Expected passes in 50:',o:['20','25','30','35'],a:2,e:'0.6×50=30'},
+      {q:'Bag 4 red, 3 blue, x green. P(red)=1/3. x=?',o:['3','4','5','6'],a:2,e:'4/(7+x)=1/3→x=5'}],
+   3:[{q:'Two coins. P(at least one head):',o:['1/4','1/2','3/4','1'],a:2,e:'HH,HT,TH,TT→3/4'},
+      {q:'Two dice. P(sum>9):',o:['1/6','1/4','6/36','7/36'],a:2,e:'6 ways→6/36=1/6'},
+      {q:'Bag 3 red,5 blue,2 green. Two draws no replace. P(both red):',o:['1/10','3/30','1/15','9/100'],a:2,e:'3/10×2/9=1/15'}]}}
+];
+
+let PR=JSON.parse(localStorage.getItem('isa_math_v3')||'{}');
+let CT=null,CL=1,CQ=0,ANS=[];
+function sv(){localStorage.setItem('isa_math_v3',JSON.stringify(PR))}
+function gs(id,l){return PR[id]?.[l]||0}
+function ss(id,l,s){if(!PR[id])PR[id]={};if(s>=(PR[id][l]||0))PR[id][l]=s;sv()}
+function tp(id){let d=0;[1,2,3].forEach(l=>{if(gs(id,l)>=2)d++});return d/3}
+
+function renderHome(){
+  const g=document.getElementById('topic-grid');
+  g.innerHTML=T.map(t=>{
+    const p=tp(t.id);
+    const stars=[1,2,3].map(l=>gs(t.id,l)>=2?'⭐':'☆').join('');
+    const bc=p===1?'done':p>0?'part':'new_';
+    const bt=p===1?'Complete':p>0?'In Progress':'New';
+    return `<div class="topic-card" style="--t-color:${t.c}" onclick="openTopic('${t.id}')">
+      <div class="t-emoji">${t.e}</div>
+      <div class="t-strand" style="background:${t.c}20;color:${t.c}">${t.strand}</div>
+      <h3 style="color:${t.c}">${t.title}</h3>
+      <p class="t-desc">${t.desc}</p>
+      <div class="topic-meta">
+        <span class="t-badge ${bc}">${bt}</span>
+        <span class="t-stars">${stars}</span>
+      </div></div>`;
+  }).join('');
+  let done=0,stars=0;
+  T.forEach(t=>[1,2,3].forEach(l=>{const s=gs(t.id,l);if(s>=2)done++;stars+=s}));
+  document.getElementById('overall-bar').style.width=Math.round(done/(T.length*3)*100)+'%';
+  document.getElementById('overall-label').textContent=`${done}/${T.length*3} levels passed · ${stars} stars earned`;
+}
+
+function openTopic(id){CT=T.find(t=>t.id===id);document.documentElement.style.setProperty('--accent',CT.c);showLesson()}
+function showLesson(){
+  show('screen-lesson');
+  document.getElementById('lesson-title').textContent=CT.e+' '+CT.title;
+  document.getElementById('lesson-desc').textContent='Strand: '+CT.strand+' | Read each step carefully, then attempt the quiz.';
+  document.getElementById('lesson-body').innerHTML=CT.steps.map(s=>`<div class="step-block"><div class="s-num">${s.n}</div><h4>${s.h}</h4>${s.b}</div>`).join('')+`
+  <div class="lesson-nav">
+    <button class="btn btn-ghost" onclick="goHome()">← Topics</button>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="startQuiz(1)">⭐ Quiz L1</button>
+      <button class="btn btn-primary" onclick="startQuiz(2)">⭐⭐ Quiz L2</button>
+      <button class="btn btn-primary" onclick="startQuiz(3)">⭐⭐⭐ Quiz L3</button>
+    </div></div>`;
+}
+
+function startQuiz(l){CL=l;CQ=0;ANS=[];show('screen-quiz');
+  document.getElementById('quiz-title').textContent=CT.e+' '+CT.title;
+  document.querySelectorAll('.lvl-btn').forEach(b=>b.classList.toggle('active',+b.dataset.lvl===l));
+  renderQ()}
+function selectLevel(l){startQuiz(l)}
+function renderQ(){
+  const qs=CT.q[CL];if(CQ>=qs.length){showResult();return}
+  const q=qs[CQ];
+  const dots=qs.map((_,i)=>`<div class="q-dot ${i<CQ?'done':i===CQ?'cur':''}"></div>`).join('');
+  const opts=q.o.map((o,i)=>`<button class="q-opt" id="o${i}" onclick="answer(${i})"><span class="oltr">${'ABCD'[i]}</span>${o}</button>`).join('');
+  document.getElementById('quiz-body').innerHTML=`<div class="q-progress">${dots}</div>
+  <div class="question-card">
+    <div class="q-num">Question ${CQ+1} of ${qs.length} · Level ${CL}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-opts">${opts}</div>
+    <div class="feedback-box" id="fb"></div></div>`;
+}
+function answer(idx){
+  const q=CT.q[CL][CQ];document.querySelectorAll('.q-opt').forEach(o=>o.disabled=true);
+  const ok=idx===q.a;ANS.push(ok);
+  document.getElementById('o'+idx).classList.add(ok?'correct':'wrong');
+  if(!ok)document.getElementById('o'+q.a).classList.add('reveal');
+  const fb=document.getElementById('fb');
+  fb.className='feedback-box show '+(ok?'ok':'no');
+  fb.innerHTML=ok?`✅ <strong>Correct!</strong> ${q.e}`:`❌ <strong>Not quite.</strong> Answer: <strong>${q.o[q.a]}</strong>. ${q.e}`;
+  setTimeout(()=>{CQ++;renderQ()},2300);
+}
+function showResult(){
+  const c=ANS.filter(Boolean).length,t=ANS.length,pct=Math.round(c/t*100);
+  const s=pct===100?3:pct>=60?2:pct>=30?1:0;
+  ss(CT.id,CL,s);if(s===3)confetti();
+  const msg=pct===100?'🎉 Perfect! Outstanding work!':pct>=60?'Well done — you passed!':pct>=30?'Good effort — review the steps and try again.':'Read the lesson again — you can do this!';
+  document.getElementById('quiz-body').innerHTML=`<div class="quiz-result">
+    <div class="r-emoji">${s===3?'🏆':s>=2?'🎯':'📖'}</div>
+    <div class="stars-row">${'⭐'.repeat(s)+'☆'.repeat(3-s)}</div>
+    <div class="r-score" style="color:${CT.c}">${c}/${t}</div>
+    <div class="r-msg">${msg}</div>
+    <div class="score-chips">
+      <div class="s-chip ok">✅ ${c} correct</div>
+      <div class="s-chip no">❌ ${t-c} incorrect</div>
+      <div class="s-chip">Level ${CL}</div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">
+      <button class="btn btn-ghost" onclick="showLesson()">📖 Review</button>
+      <button class="btn btn-primary" onclick="startQuiz(${CL})">🔄 Retry</button>
+      ${CL<3?`<button class="btn btn-success" onclick="startQuiz(${CL+1})">⬆ Level ${CL+1}</button>`:''}
+      <button class="btn btn-ghost" onclick="goHome()">🏠 Topics</button>
+    </div></div>`;
+  renderHome();
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goHome(){show('screen-home');renderHome()}
+function confetti(){
+  const c=['#5b8db5','#5fa385','#b89050','#b07090','#8070b0','#c07850','#70a870'];
+  for(let i=0;i<55;i++){const e=document.createElement('div');e.className='cf';
+    e.style.cssText=`left:${Math.random()*100}vw;background:${c[Math.floor(Math.random()*c.length)]};animation-delay:${Math.random()*.8}s;width:${7+Math.random()*7}px;height:${9+Math.random()*9}px`;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),2400);}
+}
+document.documentElement.style.setProperty('--accent','#5b8db5');
+renderHome();
+</script>
+</body>
+</html>
